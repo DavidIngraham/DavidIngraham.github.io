@@ -1,0 +1,353 @@
+--- a/libraries/AP_CustomControl/AP_CustomControl_LQI.cpp
++++ b/libraries/AP_CustomControl/AP_CustomControl_LQI.cpp
+@@ -2,6 +2,7 @@
+ 
+ #if AP_PLANE_CUSTOMCONTROL_LQI_ENABLED
+ #include "AP_CustomControl_LQI_gains.h"
++#include "AP_CustomControl_LQI_Reduced.h"
+ #include <AP_Filesystem/AP_Filesystem.h>
+ #include <GCS_MAVLink/GCS.h>
+ using namespace AP_CustomControl_MIMO;
+@@ -101,6 +102,18 @@
+     // @RebootRequired: True
+     // @User: Advanced
+     AP_GROUPINFO("FILE", 9, AP_CustomControl_LQI, _use_file, 0),
++    // @Param: WMODE
++    // @DisplayName: Research wind-independent LQI selection
++    // @Description: Opt-in research controller. Sensorless takeoff always uses reduced sensing. Outside takeoff, Auto uses reduced sensing when air data is unavailable and requires two seconds valid before recovery.
++    // @Values: 0:Legacy,1:Automatic,2:Reduced only
++    // @User: Advanced
++    AP_GROUPINFO("WMODE", 10, AP_CustomControl_LQI, _wind_mode, 0),
++    // @Param: WTEST
++    // @DisplayName: Research air-data fault injection
++    // @Description: Isolated simulation experiment only. Masks air-data validity; poison also replaces all air-data values with NaN.
++    // @Values: 0:Normal,1:Unavailable,2:Poison
++    // @User: Advanced
++    AP_GROUPINFO("WTEST", 11, AP_CustomControl_LQI, _wind_test, 0),
+     AP_GROUPEND
+ };
+ 
+@@ -109,6 +122,31 @@
+ {
+     AP_Param::setup_object_defaults(this, var_info);
+     load_gain_file();
++}
++
++// AI-assisted: experiment-only fault injection is local to the LQI input.
++Input AP_CustomControl_LQI::research_input(const Input &raw) const
++{
++    Input in = raw;
++    if (_wind_test != 0) {
++        in.state.wind_valid = false;
++        in.state.airspeed_valid = false;
++        if (_wind_test == 2) {
++            in.state.wind_ned_mps = Vector3f(NAN, NAN, NAN);
++            in.state.true_airspeed_mps = NAN;
++            in.state.eas_to_tas = NAN;
++        }
++    }
++    return in;
++}
++
++bool AP_CustomControl_LQI::airdata_valid(const Input &in) const
++{
++    const auto &s = in.state;
++    return s.wind_valid && s.airspeed_valid &&
++        !s.wind_ned_mps.is_nan() && !s.wind_ned_mps.is_inf() &&
++        isfinite(s.true_airspeed_mps) && s.true_airspeed_mps > 0 &&
++        isfinite(s.eas_to_tas) && s.eas_to_tas > 0;
+ }
+ 
+ bool AP_CustomControl_LQI::valid(const Input &in) const
+@@ -120,15 +158,15 @@
+         isfinite(_height_down.get()) && _height_down >= 0.1f && _height_down <= 3.0f &&
+         isfinite(_height_tc.get()) && _height_tc >= 0.2f && _height_tc <= 10.0f &&
+         in.eligible && in.reference.valid && s.attitude_valid && s.navigation_valid &&
+-        s.airspeed_valid && s.wind_valid && in.time_ms-s.time_ms <= 100 &&
++        (_wind_mode >= 1 || (in.takeoff && !s.airspeed_sensor_present) || airdata_valid(in)) &&
++        _wind_mode >= 0 && _wind_mode <= 2 &&
++        _wind_test >= 0 && _wind_test <= 2 && in.time_ms-s.time_ms <= 100 &&
+         in.time_ms-in.reference.time_ms <= 500 && isfinite(in.dt) && in.dt > 0 && in.dt <= 0.1f &&
+         isfinite(s.attitude_body_to_ned.length_squared()) &&
+         fabsf(s.attitude_body_to_ned.length_squared()-1) < 0.01f &&
+         !s.velocity_ned_mps.is_nan() && !s.velocity_ned_mps.is_inf() &&
+         !s.body_rate_rads.is_nan() && !s.body_rate_rads.is_inf() &&
+-        !s.wind_ned_mps.is_nan() && !s.wind_ned_mps.is_inf() &&
+-        isfinite(s.height_home_m) && isfinite(s.true_airspeed_mps) &&
+-        isfinite(s.eas_to_tas) && s.eas_to_tas > 0 &&
++        isfinite(s.height_home_m) &&
+         isfinite(in.reference.climb_rate_mps) &&
+         isfinite(in.reference.height_home_m) && isfinite(in.reference.heading_rate_rads) &&
+         isfinite(in.reference.equivalent_airspeed_mps);
+@@ -136,27 +174,33 @@
+ 
+ bool AP_CustomControl_LQI::can_run()
+ {
+-    return (_use_file == 0 || (_use_file == 1 && _file_valid)) && valid(_frontend.mimo_input);
++    return (_use_file == 0 || (_use_file == 1 && _file_valid)) && valid(research_input(_frontend.mimo_input));
+ }
+ 
+ void AP_CustomControl_LQI::measurements(const Input &in, float (&y)[9]) const
+ {
+     float roll, pitch, yaw;
+     in.state.attitude_body_to_ned.to_euler(roll, pitch, yaw);
+-    Matrix3f rotation;
+-    in.state.attitude_body_to_ned.rotation_matrix(rotation);
+-    const Vector3f air_body = rotation.transposed() * (in.state.velocity_ned_mps-in.state.wind_ned_mps);
++    Vector3f air_body;
++    if (!_windless) {
++        Matrix3f rotation;
++        in.state.attitude_body_to_ned.rotation_matrix(rotation);
++        air_body = rotation.transposed() * (in.state.velocity_ned_mps-in.state.wind_ned_mps);
++    }
+     y[0] = (roll-EULER[0])/XS[0];
+     y[1] = (pitch-EULER[1])/XS[1];
+     for (uint8_t j = 0; j < 3; j++) {
+-        y[2+j] = (air_body[j]-VELOCITY[j])/XS[5+j];
++        y[2+j] = _windless ? 0 : (air_body[j]-VELOCITY[j])/XS[5+j];
+         y[5+j] = (in.state.body_rate_rads[j]-RATES[j])/XS[8+j];
+     }
+     y[8] = (in.state.height_home_m-_height_origin)/XS[15];
+ }
+ 
+-bool AP_CustomControl_LQI::engage(const Input &in)
+-{
++bool AP_CustomControl_LQI::engage(const Input &raw)
++{
++    const Input in = research_input(raw);
++    _windless = _airdata_selector.reduced(in.time_ms, _wind_mode, airdata_valid(in), in.takeoff, in.state.airspeed_sensor_present);
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "LQI sensing: %s", _windless ? "reduced" : "wind");
+     if (_use_file != 0 && (_use_file != 1 || !_file_valid)) {
+         return false;
+     }
+@@ -181,7 +225,7 @@
+     }
+     if (_trim_map) {
+         float x[16],u[3];
+-        turn_trim(0,in.reference.equivalent_airspeed_mps*in.state.eas_to_tas,x,u);
++        turn_trim(0,_windless ? Vector3f(VELOCITY[0], VELOCITY[1], VELOCITY[2]).length() : in.reference.equivalent_airspeed_mps*in.state.eas_to_tas,x,u);
+         const uint8_t hidden[7]={2,3,4,11,12,13,14};
+         for (uint8_t j=0; j<7; j++) { _state[hidden[j]]=x[hidden[j]]; }
+     }
+@@ -198,7 +242,7 @@
+         _matching[j] = _applied[j]-TRIM[j]+US[j]*feedback;
+         if (_trim_map) {
+             float x[16],u[3];
+-            turn_trim(0,in.reference.equivalent_airspeed_mps*in.state.eas_to_tas,x,u);
++            turn_trim(0,_windless ? Vector3f(VELOCITY[0], VELOCITY[1], VELOCITY[2]).length() : in.reference.equivalent_airspeed_mps*in.state.eas_to_tas,x,u);
+             feedback=0;
+             for (uint8_t k=0; k<16; k++) { feedback+=feedback_gain(j, k)*(_state[k]-x[k]); }
+             _matching[j]=_applied[j]-u[j]+US[j]*feedback;
+@@ -208,10 +252,26 @@
+     return true;
+ }
+ 
+-bool AP_CustomControl_LQI::update_mimo(const Input &in, Demand &demand)
+-{
++bool AP_CustomControl_LQI::update_mimo(const Input &raw, Demand &demand)
++{
++    const Input in = research_input(raw);
+     if (!valid(in) || in.state.reset_sequence != _reset_sequence) {
+         return false;
++    }
++    const bool reduced = _airdata_selector.reduced(in.time_ms, _wind_mode, airdata_valid(in), in.takeoff, in.state.airspeed_sensor_present);
++    if (reduced != _windless) {
++        if (!engage(in)) {
++            return false;
++        }
++        demand = _held;
++        return true;
++    }
++    if (in.time_ms - _telemetry_ms >= 100) {
++        _telemetry_ms = in.time_ms;
++        gcs().send_named_float("LQIW", _windless ? 1.0f : 2.0f);
++        const unsigned bits = (_windless ? 1U : 0U) | (in.takeoff ? 2U : 0U) |
++            (in.state.airspeed_sensor_present ? 4U : 0U) | (airdata_valid(in) ? 8U : 0U);
++        gcs().send_named_float("LQIPOL", float(bits));
+     }
+     _elapsed += in.dt;
+     if (_elapsed < DT) {
+@@ -228,7 +288,7 @@
+     if (_observer_trim) {
+         float r,p,y; in.state.attitude_body_to_ned.to_euler(r,p,y);
+         const float turn=(in.state.body_rate_rads.y*sinf(r)+in.state.body_rate_rads.z*cosf(r))/MAX(cosf(p),0.3f);
+-        turn_trim(degrees(turn),in.state.true_airspeed_mps,observer_x,observer_u);
++        turn_trim(degrees(turn),_windless ? Vector3f(VELOCITY[0], VELOCITY[1], VELOCITY[2]).length() : in.state.true_airspeed_mps,observer_x,observer_u);
+     }
+     float predicted[16]{};
+     for (uint8_t i = 0; i < 16; i++) {
+@@ -246,7 +306,9 @@
+     for (uint8_t i = 0; i < 16; i++) {
+         _state[i] = predicted[i];
+         for (uint8_t j = 0; j < 9; j++) {
+-            _state[i] += L[i][j]*(y[j]-predicted[indices[j]]);
++            if (!_windless || j < 2 || j > 4) {
++                _state[i] += (_windless ? MicroAGU_LQI_Reduced::L[i][j] : L[i][j])*(y[j]-predicted[indices[j]]);
++            }
+         }
+         if (!isfinite(_state[i])) {
+             return false;
+@@ -266,17 +328,21 @@
+     const float heading_rate = (in.state.body_rate_rads.y*sinf(roll)+in.state.body_rate_rads.z*cosf(roll))/MAX(cosf(pitch), 0.3f);
+     // The fixed model has a limited speed envelope; faster demands cannot be
+     // met by releasing already fully released brakes.
+-    float speed_target = constrain_float(in.reference.equivalent_airspeed_mps*in.state.eas_to_tas, 3.8f, 4.4f);
++    float speed_target = _windless ? Vector3f(VELOCITY[0], VELOCITY[1], VELOCITY[2]).length() : constrain_float(in.reference.equivalent_airspeed_mps*in.state.eas_to_tas, 3.8f, 4.4f);
+     float trim_x[16]{}, trim_u[3]{};
+     if (_trim_map) { speed_target=turn_trim(degrees(_turn_reference),speed_target,trim_x,trim_u); }
+     const float errors[3] = {
+         _state[15]-_height_reference,
+         (heading_rate-_turn_reference)/radians(10),
+-        (in.state.true_airspeed_mps-speed_target)/0.5f
++        _windless ? 0 : (in.state.true_airspeed_mps-speed_target)/0.5f
+     };
+     // Map the entire allocation residual back through the integral gain matrix.
+     // Saturating common brake must not freeze the independent turn integral.
+     for (uint8_t j = 0; j < 3; j++) {
++        if (_windless && j == 2) {
++            _integral[j] = 0;
++            continue;
++        }
+         float correction = 0;
+         for (uint8_t i = 0; i < 3; i++) {
+             correction += antiwindup_gain(j, i)*(_requested[i]-_applied[i]);
+@@ -372,11 +438,11 @@
+ 
+ float AP_CustomControl_LQI::feedback_gain(uint8_t row, uint8_t col) const
+ {
+-    return _active_file ? _file_gains.k[row][col] : K[row][col];
++    return _windless ? MicroAGU_LQI_Reduced::K[row][col] : (_active_file ? _file_gains.k[row][col] : K[row][col]);
+ }
+ 
+ float AP_CustomControl_LQI::antiwindup_gain(uint8_t row, uint8_t col) const
+ {
+-    return _active_file ? _file_gains.aw[row][col] : AW[row][col];
++    return _windless ? MicroAGU_LQI_Reduced::AW[row][col] : (_active_file ? _file_gains.aw[row][col] : AW[row][col]);
+ }
+ #endif
+--- a/libraries/AP_CustomControl/AP_CustomControl_LQI.h
++++ b/libraries/AP_CustomControl/AP_CustomControl_LQI.h
+@@ -3,6 +3,7 @@
+ 
+ #if AP_PLANE_CUSTOMCONTROL_LQI_ENABLED
+ #include "AP_CustomControl_LQI_File.h"
++#include "AP_CustomControl_LQI_Selector.h"
+ class AP_CustomControl_LQI : public AP_CustomControl_Backend {
+ public:
+     AP_CustomControl_LQI(AP_CustomControl &frontend, float dt);
+@@ -11,12 +12,23 @@
+     bool can_run() override;
+     void update() override {}
+     void reset() override {}
++    void disengage(AP_CustomControl_MIMO::DisengageReason) override
++    {
++        _airdata_selector.timing = false;
++    }
+     bool engage(const AP_CustomControl_MIMO::Input &input) override;
+     bool update_mimo(const AP_CustomControl_MIMO::Input &input,
+                      AP_CustomControl_MIMO::Demand &demand) override;
+     void allocation_feedback(const AP_CustomControl_MIMO::Allocation &allocation) override;
+ 
+ private:
++    AP_Int8 _wind_mode;
++    AP_Int8 _wind_test;
++    bool _windless;
++    uint32_t _telemetry_ms;
++    LQIAirDataSelector _airdata_selector;
++    AP_CustomControl_MIMO::Input research_input(const AP_CustomControl_MIMO::Input &input) const;
++    bool airdata_valid(const AP_CustomControl_MIMO::Input &input) const;
+     AP_Int8 _use_file;
+     bool _file_valid;
+     bool _active_file;
+--- /dev/null
++++ b/libraries/AP_CustomControl/AP_CustomControl_LQI_Reduced.h
+@@ -0,0 +1,7 @@
++#pragma once
++// AI-assisted; generated by wind-independent-lqi-2026-11-26/synthesize.py.
++namespace MicroAGU_LQI_Reduced {
++static constexpr float K[3][19] = {{9.850728554e-03f, -2.505994855e-02f, 2.185484154e-01f, -1.731454026e+00f, -9.334817793e-03f, 2.922293932e-01f, -2.895185120e-02f, -8.755080421e-01f, -8.539049790e-03f, -1.984764272e-01f, 4.720787079e-02f, 2.613582465e-02f, -6.614072714e-02f, -3.546206981e-02f, 1.898913942e-01f, 6.423406210e-01f, 1.271977982e-01f, -4.407806119e-03f, 0.000000000e+00f}, {4.931049746e-03f, 2.648957762e-02f, 4.225643515e-03f, 4.948933395e-03f, -1.672150427e-03f, 1.008975575e-02f, 1.711177922e-03f, -2.980655188e-02f, 1.727272211e-04f, 4.315638514e-03f, 8.685019111e-05f, 1.844673861e-03f, 2.197402411e-02f, -4.958621826e-05f, -5.787599964e-04f, 1.863576096e-02f, 4.156446237e-03f, 2.326518966e-03f, 0.000000000e+00f}, {8.067509938e-02f, 3.653528497e-02f, 7.661606554e-02f, -1.597472748e-04f, 6.346075404e-02f, 1.757103767e-02f, 5.657660585e-03f, -4.576851935e-02f, 3.992701512e-03f, 5.421152606e-03f, 1.944774475e-03f, 3.106204188e-02f, 3.319340137e-02f, 3.606921605e-02f, 1.777072400e-03f, 5.993033711e-02f, 7.256890201e-03f, 5.438547196e-02f, 0.000000000e+00f}};
++static constexpr float L[16][9] = {{2.553010674e-02f, -6.485406575e-05f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -2.981642030e-03f, -2.879339996e-03f, 1.844373156e-02f, 1.113882212e-04f}, {-6.485406575e-05f, 2.126716884e-02f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -2.509246889e-04f, -1.245087490e-02f, -9.709038853e-03f, 1.936268670e-03f}, {2.008674214e-03f, 4.698620296e-05f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, 1.932472181e-02f, -1.355132852e-03f, 5.477445672e-03f, 2.512954086e-05f}, {-1.184298085e-05f, 1.496701724e-05f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, 1.162861958e-03f, 2.667003702e-02f, 9.288835863e-03f, 3.714323465e-04f}, {2.211720475e-03f, -7.421693427e-04f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -5.152442430e-03f, -1.585715970e-02f, 3.829459811e-02f, 1.164808470e-04f}, {-2.671562092e-04f, -1.175882980e-02f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, 1.656882298e-03f, 8.890624608e-02f, 2.031041759e-02f, -2.636967812e-03f}, {1.747790103e-02f, -8.952070207e-04f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -4.097519256e-02f, -1.559876769e-02f, 1.191663915e-02f, 3.256873360e-04f}, {4.391636952e-04f, 2.552266528e-03f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -8.176360262e-04f, 1.806313303e-02f, -1.636790953e-04f, -1.913491518e-04f}, {-3.312935588e-04f, -2.788052098e-05f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, 4.996432518e-01f, -1.292127658e-02f, 5.876226279e-02f, -2.761367019e-05f}, {-3.199266662e-04f, -1.383430545e-03f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -1.292127658e-02f, 3.540632748e-01f, 8.783935177e-02f, -6.776901773e-04f}, {2.049303507e-03f, -1.078782095e-03f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, 5.876226279e-02f, 8.783935177e-02f, 1.693296292e-01f, -1.434705810e-04f}, {-3.979690234e-03f, -5.781059536e-07f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -2.622119197e-02f, 1.777700125e-03f, -2.668482609e-03f, -4.569226763e-05f}, {-3.199939111e-04f, -7.451139849e-03f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, 2.247301963e-03f, 1.793929393e-02f, -6.496412089e-04f, -1.464486111e-03f}, {4.432851177e-03f, -3.215777487e-04f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -9.808124880e-03f, -9.620160736e-04f, 1.129958150e-02f, -8.113571210e-05f}, {1.277122459e-05f, -9.539388617e-06f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, 8.505351131e-04f, -6.778697910e-04f, 2.946002388e-05f, -9.580277727e-07f}, {1.908607080e-04f, 3.317744061e-03f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f, -4.258375013e-04f, -1.045083431e-02f, -2.212496684e-03f, 2.167507080e-02f}};
++static constexpr float AW[3][3] = {{7.817657857e+01f, 2.634305805e+00f, 6.223324479e+00f}, {-1.068094222e+01f, 7.938318099e+00f, 1.826673829e+02f}, {0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f}};
++}
+--- /dev/null
++++ b/libraries/AP_CustomControl/AP_CustomControl_LQI_Selector.h
+@@ -0,0 +1,30 @@
++#pragma once
++#include <stdint.h>
++
++// AI-assisted: sensorless takeoff overrides air-data validity in every LQI mode.
++struct LQIAirDataSelector {
++    uint32_t valid_since = 0;
++    bool timing = false;
++
++    bool reduced(uint32_t now, int mode, bool airdata_valid,
++                 bool takeoff, bool airspeed_sensor_present)
++    {
++        if (takeoff && !airspeed_sensor_present) {
++            timing = false;
++            return true;
++        }
++        if (mode == 0) {
++            timing = false;
++            return false;
++        }
++        if (mode == 2 || !airdata_valid) {
++            timing = false;
++            return true;
++        }
++        if (!timing) {
++            valid_since = now;
++            timing = true;
++        }
++        return uint32_t(now - valid_since) < 2000U;
++    }
++};
+--- a/ArduPlane/Plane.cpp
++++ b/ArduPlane/Plane.cpp
+@@ -612,6 +612,8 @@
+ {
+ #if AP_PLANE_CUSTOMCONTROL_ENABLED
+     custom_control.mimo_input.reference.valid = false;
++    gcs().send_named_float("TKST", flight_stage == AP_FixedWing::FlightStage::TAKEOFF ? 1.0f : 0.0f);
++    gcs().send_named_float("WVALID", custom_control.mimo_input.state.wind_valid ? 1.0f : 0.0f);
+     gcs().send_named_float("MIMO", custom_control.mimo_running() ? 1.0f : 0.0f);
+     // Current EKF height above ground for telemetry; landing consumes AHRS directly.
+     // A negative value explicitly invalidates an unavailable terrain estimate.
+@@ -1140,6 +1142,11 @@
+     state.time_ms = input.time_ms;
+     state.attitude_valid = ahrs.get_quaternion(state.attitude_body_to_ned);
+     state.navigation_valid = ahrs.get_velocity_NED(state.velocity_ned_mps);
++    state.airspeed_sensor_present = false;
++#if AP_AIRSPEED_ENABLED
++    state.airspeed_sensor_present = AP::airspeed().enabled();
++#endif
++    input.takeoff = control_mode == &mode_takeoff || flight_stage == AP_FixedWing::FlightStage::TAKEOFF;
+     state.wind_valid = ahrs.get_wind(state.wind_ned_mps);
+     state.airspeed_valid = ahrs.airspeed_TAS(state.true_airspeed_mps);
+     state.eas_to_tas = ahrs.get_EAS2TAS();
+@@ -1172,6 +1179,7 @@
+     input.eligible = pg_heading_rate_valid && control_mode->does_auto_throttle() &&
+         ahrs.healthy() &&
+         (flight_stage == AP_FixedWing::FlightStage::NORMAL ||
++         (control_mode == &mode_takeoff && flight_stage == AP_FixedWing::FlightStage::TAKEOFF) ||
+          (control_mode->is_landing() && flight_stage == AP_FixedWing::FlightStage::LAND &&
+           !landing.is_flaring() && !landing.is_commanded_go_around())) &&
+         arming.is_armed_and_safety_off() && !throttle_suppressed &&
+--- a/libraries/AP_CustomControl/AP_CustomControl_MIMO.h
++++ b/libraries/AP_CustomControl/AP_CustomControl_MIMO.h
+@@ -36,6 +36,7 @@
+     bool attitude_valid;
+     bool navigation_valid;
+     bool airspeed_valid;
++    bool airspeed_sensor_present;
+     bool wind_valid;
+     Quaternion attitude_body_to_ned;
+     Vector3f body_rate_rads;
+@@ -81,6 +82,7 @@
+     uint8_t flight_mode;
+     uint8_t flight_stage;
+     bool eligible;
++    bool takeoff;
+ };
+ 
+ // Coordinate limits apply to actual left/right brakes, including shared travel.

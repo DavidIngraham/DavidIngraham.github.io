@@ -14,9 +14,11 @@
     "sim_wasm.d.ts": "f123bfc6ec889cd120e526d7d3001395d45e44a97db671d791e14264a938c3be",
     "sim_wasm_bg.wasm": "ceae58a55b4585e85b86a142a15c1f5b9bcfbf3e51f21cddbdf741ac4a75c158",
     "sim_wasm.js": "65ffd575810f57b5793b1a61477d215e316267e40ced1eb29dfe7a59e5ce4f60",
-    "arduplane.wasm": "c6c4442bfd5dfa37110ecccbe1fc88c8782456edf05d1fd02947fff775958051",
+    "arduplane.wasm": "813988175701dae84f091def32c3f1aec9d1e1ca17cf145eeeb7a8980c3643d9",
     "arduplane.js": "04126fe22f6c400fe422418f79f09f31ba823bde1910848992cb0b207bfa788d",
-    "lqi-gains.bin": "311876eabeb033e55c30c8d556d159495b76e8358cd25a1684c0c3b486ed97f0"
+    "lqi-gains.bin": "311876eabeb033e55c30c8d556d159495b76e8358cd25a1684c0c3b486ed97f0",
+    "lqi-sensorless-takeoff.patch": "d8b11986827a7ab0c689fa14cd195fef0508f6aebe14703a3227bbb8a507be15",
+    "lqi-sensorless-takeoff-validation.json": "cbac9689e9b4f24da8cdcdfff55c2a7d0efe560e8f37f24c651be2123884bd59"
   },
   "physics_source": {
     "repository": "https://github.com/DavidIngraham/micro-agu",
@@ -60,15 +62,19 @@
     "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
     "wasm_bindgen": "0.2.114"
   },
-  "working_tree_dirty": false,
+  "working_tree_dirty": true,
   "controller_source_sha256": {
     "libraries/AP_CustomControl/AP_CustomControl.cpp": "23a591cd4e56c4ce44efa7a6a7653e4b282fd7e888caed0fd1b18543928de053",
-    "libraries/AP_CustomControl/AP_CustomControl_LQI.cpp": "537dba53b412eed45661d5ee9e3a65f2d0c93b09281ed86701ae723aeb97853e",
-    "libraries/AP_CustomControl/AP_CustomControl_LQI.h": "c3d766291afe8ab7d0fcd40520f9dff8efd3c6f090c7cd6aa585f99e91f3bc55",
+    "libraries/AP_CustomControl/AP_CustomControl_LQI.cpp": "dccd90df149c4d1888a658a2ceb5727c3c4e5927bf5ba6a89cee8607bceed28e",
+    "libraries/AP_CustomControl/AP_CustomControl_LQI.h": "e53adc50bb81d99752996ff936bc4ea051fc65e383618e663a04b490d5ce832d",
     "libraries/AP_CustomControl/AP_CustomControl_LQI_gains.h": "870cbf6b7bf3b03e465217bc29ce66a67a2c5d46578ddebbed4d7a070dd09c72",
     "ArduPlane/Parameters.h": "761d0ba31cda6738577fa80d7f66e0d3b77850b5381307e3db48aa5c4ae86709",
     "ArduPlane/servos.cpp": "d9cd740ca6f30d645bd20dcc437a43570b9ccbdea569fd7115bf0df0ab2394a3",
-    "libraries/AP_CustomControl/AP_CustomControl_LQI_File.h": "fcd17fd9c1d43013858381da30f77b5de403759dcb05cc4262cec1bb663e87e1"
+    "libraries/AP_CustomControl/AP_CustomControl_LQI_File.h": "fcd17fd9c1d43013858381da30f77b5de403759dcb05cc4262cec1bb663e87e1",
+    "libraries/AP_CustomControl/AP_CustomControl_LQI_Reduced.h": "377ed3c7925d2c9a30a3c0a5a773b6e757492d1b9a2db9c7eb07660eaad5f2be",
+    "libraries/AP_CustomControl/AP_CustomControl_LQI_Selector.h": "c696c8e73bb7fd5d67004018ebe6d8198744c48d74b00bde4ff1333a39a5fe4e",
+    "ArduPlane/Plane.cpp": "8aaafb7d79d00f8702e33bc69463b212ea82990e956865d7868115dccd0c8209",
+    "libraries/AP_CustomControl/AP_CustomControl_MIMO.h": "c9e9b12c9a79b9afa0983e11c1a575afa0bc99f833e4a50115be71edde57d9a4"
   },
   "controller_source_patch": {
     "path": "lqi-file-pipeline.patch",
@@ -117,10 +123,10 @@
     "physics_changed": false
   },
   "landing_telemetry_source_sha256": {
-    "ArduPlane/Plane.cpp": "6649dfc0e54672fd63b463fe89cc84b9b6456db1758bd53ed0bafae3568e651d"
+    "ArduPlane/Plane.cpp": "8aaafb7d79d00f8702e33bc69463b212ea82990e956865d7868115dccd0c8209"
   },
   "native_landing_source_sha256": {
-    "ArduPlane/Plane.cpp": "6649dfc0e54672fd63b463fe89cc84b9b6456db1758bd53ed0bafae3568e651d",
+    "ArduPlane/Plane.cpp": "8aaafb7d79d00f8702e33bc69463b212ea82990e956865d7868115dccd0c8209",
     "ArduPlane/Plane.h": "c33f6602b44da11f8635d075402f8c8197e8cfb658669fb42ad7e4e45ec601a9",
     "ArduPlane/Parameters.cpp": "515b3458ee70617c35fbbde20e8894529fe66223bc1b0fd1f1a1d6d6b68980a1",
     "ArduPlane/Parameters.h": "761d0ba31cda6738577fa80d7f66e0d3b77850b5381307e3db48aa5c4ae86709",
@@ -158,6 +164,16 @@
     "ArduPlane/mode_cruise.cpp": "7b2e1264a1964c6929be75f95ad9c9679ebcb8344d4b95e0a2ba5042d294d3b0",
     "ArduPlane/commands_logic.cpp": "dc31be58f5eaf0fb5dcd5b1cc19202430a00bd8cdf0541fc5c891368cf19e6d0",
     "ArduPlane/defines.h": "81037e820830d2a32bf199d3d7f145f7edc9996384d8a05d141549700980c431"
+  },
+  "sensorless_takeoff": {
+    "base_revision": "d15e11f227677fda550f57913060ddcb67d8c53f",
+    "patch": "lqi-sensorless-takeoff.patch",
+    "patch_sha256": "d8b11986827a7ab0c689fa14cd195fef0508f6aebe14703a3227bbb8a507be15",
+    "validation": "lqi-sensorless-takeoff-validation.json",
+    "automatic_mode_parameter": "CP3_WMODE",
+    "automatic_mode_value": 1,
+    "recovery_dwell_seconds": 2,
+    "force_during_takeoff_without_sensor": true
   },
   "browser_glue_patch": {
     "path": "viewer/tools/build/patch_sitl_poll.py",

@@ -1,0 +1,617 @@
+{
+  "schema": 1,
+  "study": "sensorless-takeoff-2026-11-26",
+  "firmware_sha256": "813988175701dae84f091def32c3f1aec9d1e1ca17cf145eeeb7a8980c3643d9",
+  "patch_sha256": "d8b11986827a7ab0c689fa14cd195fef0508f6aebe14703a3227bbb8a507be15",
+  "result": {
+    "passed": true,
+    "runs": {
+      "policy": 4,
+      "comparison": 36
+    },
+    "paired_comparisons": 18,
+    "no_takeoff_policy_violations": true,
+    "physical_sensor_exception_exercised": true,
+    "normal_stage_in_takeoff_mode_exercised": true,
+    "original_sources_restored": true,
+    "tested_candidate": true
+  },
+  "comparison": [
+    {
+      "condition": "calm",
+      "arms": {
+        "baseline": {
+          "inflation_to_15m_s": {
+            "mean": 20.205000000000265,
+            "min": 19.855000000000334,
+            "max": 20.455000000000215
+          },
+          "release_to_15m_s": {
+            "mean": 14.400000000007367,
+            "min": 14.050000000007188,
+            "max": 14.650000000007495
+          },
+          "min_free_height_m": {
+            "mean": 1.4755955444593436,
+            "min": 1.2524354107949587,
+            "max": 1.800812462182189
+          },
+          "max_cross_track_m": {
+            "mean": 5.038812140668447,
+            "min": 4.387635225128161,
+            "max": 5.463798591158787
+          },
+          "max_heading_change_deg": {
+            "mean": 9.86466968076636,
+            "min": 7.961535784348594,
+            "max": 11.09567738431345
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 12.56491935953301,
+            "min": 9.913657049514342,
+            "max": 14.585903634812425
+          },
+          "peak_roll_deg": {
+            "mean": 8.592199873162413,
+            "min": 7.9379567905957495,
+            "max": 8.923183733634692
+          },
+          "peak_pitch_deg": {
+            "mean": 30.65354889986216,
+            "min": 28.229927194969164,
+            "max": 32.262473772115946
+          }
+        },
+        "lqi": {
+          "inflation_to_15m_s": {
+            "mean": 20.488333333333543,
+            "min": 20.455000000000215,
+            "max": 20.505000000000205
+          },
+          "release_to_15m_s": {
+            "mean": 14.683333333340846,
+            "min": 14.650000000007495,
+            "max": 14.70000000000752
+          },
+          "min_free_height_m": {
+            "mean": 1.3647094382951586,
+            "min": 1.3325059244106972,
+            "max": 1.4131983879930656
+          },
+          "max_cross_track_m": {
+            "mean": 2.1333584406061274,
+            "min": 2.0878826210915604,
+            "max": 2.1635114268704014
+          },
+          "max_heading_change_deg": {
+            "mean": 10.495906277562476,
+            "min": 10.199632383008803,
+            "max": 10.821421518876381
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 11.21621775426029,
+            "min": 10.944280142886315,
+            "max": 11.364093850183108
+          },
+          "peak_roll_deg": {
+            "mean": 6.962389576638736,
+            "min": 6.916685942330368,
+            "max": 7.0028208165165875
+          },
+          "peak_pitch_deg": {
+            "mean": 31.044501181092766,
+            "min": 30.711036425272194,
+            "max": 31.382018634585794
+          }
+        }
+      },
+      "mean_delta_lqi_minus_baseline": {
+        "inflation_to_15m_s": 0.28333333333327815,
+        "release_to_15m_s": 0.2833333333334789,
+        "min_free_height_m": -0.11088610616418504,
+        "max_cross_track_m": -2.9054537000623193,
+        "max_heading_change_deg": 0.631236596796116,
+        "settled_takeoff_pitch_rate_rms_deg_s": -1.3487016052727192,
+        "peak_roll_deg": -1.6298102965236767,
+        "peak_pitch_deg": 0.3909522812306072
+      }
+    },
+    {
+      "condition": "dryden17",
+      "arms": {
+        "baseline": {
+          "inflation_to_15m_s": {
+            "mean": 21.271666666666718,
+            "min": 21.105000000000086,
+            "max": 21.554999999999996
+          },
+          "release_to_15m_s": {
+            "mean": 15.466666666674579,
+            "min": 15.300000000007827,
+            "max": 15.750000000008058
+          },
+          "min_free_height_m": {
+            "mean": 1.2098619986701955,
+            "min": 1.1945517950951396,
+            "max": 1.2205625911642428
+          },
+          "max_cross_track_m": {
+            "mean": 4.277242877846837,
+            "min": 2.906643926344281,
+            "max": 5.0505673321402975
+          },
+          "max_heading_change_deg": {
+            "mean": 9.533193522304527,
+            "min": 8.872256767432123,
+            "max": 10.06459686677102
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 18.320845656429704,
+            "min": 16.826654267010344,
+            "max": 21.197983312897726
+          },
+          "peak_roll_deg": {
+            "mean": 8.307026354367219,
+            "min": 6.676897869944463,
+            "max": 9.244038551326346
+          },
+          "peak_pitch_deg": {
+            "mean": 32.78986892452662,
+            "min": 32.63018720598759,
+            "max": 32.90306646416616
+          }
+        },
+        "lqi": {
+          "inflation_to_15m_s": {
+            "mean": 21.171666666666738,
+            "min": 21.055000000000096,
+            "max": 21.255000000000056
+          },
+          "release_to_15m_s": {
+            "mean": 15.366666666674528,
+            "min": 15.250000000007802,
+            "max": 15.450000000007904
+          },
+          "min_free_height_m": {
+            "mean": 1.257267591894067,
+            "min": 1.2125788729902,
+            "max": 1.344782384901128
+          },
+          "max_cross_track_m": {
+            "mean": 2.3804842173030427,
+            "min": 2.222187793715394,
+            "max": 2.464065276107594
+          },
+          "max_heading_change_deg": {
+            "mean": 9.905584625087204,
+            "min": 9.522868254818146,
+            "max": 10.215553549900221
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 14.921515358200878,
+            "min": 14.493297933149062,
+            "max": 15.14660457585412
+          },
+          "peak_roll_deg": {
+            "mean": 6.993859961032971,
+            "min": 6.694786511554776,
+            "max": 7.291096182844637
+          },
+          "peak_pitch_deg": {
+            "mean": 31.685044404444415,
+            "min": 30.40305091033171,
+            "max": 32.39211305880431
+          }
+        }
+      },
+      "mean_delta_lqi_minus_baseline": {
+        "inflation_to_15m_s": -0.0999999999999801,
+        "release_to_15m_s": -0.10000000000005116,
+        "min_free_height_m": 0.0474055932238715,
+        "max_cross_track_m": -1.8967586605437945,
+        "max_heading_change_deg": 0.37239110278267695,
+        "settled_takeoff_pitch_rate_rms_deg_s": -3.3993302982288256,
+        "peak_roll_deg": -1.3131663933342477,
+        "peak_pitch_deg": -1.1048245200822073
+      }
+    },
+    {
+      "condition": "dryden73",
+      "arms": {
+        "baseline": {
+          "inflation_to_15m_s": {
+            "mean": 21.588333333333324,
+            "min": 21.405000000000026,
+            "max": 21.854999999999936
+          },
+          "release_to_15m_s": {
+            "mean": 15.783333333341409,
+            "min": 15.60000000000798,
+            "max": 16.05000000000821
+          },
+          "min_free_height_m": {
+            "mean": 1.3270886832242674,
+            "min": 1.1998734009394418,
+            "max": 1.4171712186345038
+          },
+          "max_cross_track_m": {
+            "mean": 6.563265368920995,
+            "min": 6.146379324839532,
+            "max": 7.182126229862448
+          },
+          "max_heading_change_deg": {
+            "mean": 12.259192116655106,
+            "min": 10.643634326064838,
+            "max": 14.405558417056113
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 14.731430116990147,
+            "min": 14.271943919769576,
+            "max": 15.563696364577357
+          },
+          "peak_roll_deg": {
+            "mean": 11.3745650729429,
+            "min": 11.130198662386327,
+            "max": 11.775960168318417
+          },
+          "peak_pitch_deg": {
+            "mean": 30.989983916002725,
+            "min": 30.4025331889204,
+            "max": 32.12744292082679
+          }
+        },
+        "lqi": {
+          "inflation_to_15m_s": {
+            "mean": 21.821666666666612,
+            "min": 21.654999999999976,
+            "max": 21.904999999999927
+          },
+          "release_to_15m_s": {
+            "mean": 16.016666666674862,
+            "min": 15.850000000008109,
+            "max": 16.100000000008237
+          },
+          "min_free_height_m": {
+            "mean": 1.330588407523025,
+            "min": 1.3041009386226856,
+            "max": 1.3806012242252126
+          },
+          "max_cross_track_m": {
+            "mean": 3.9352200873679117,
+            "min": 2.9495640976657636,
+            "max": 4.43825517905336
+          },
+          "max_heading_change_deg": {
+            "mean": 9.4405458136544,
+            "min": 9.3534506320196,
+            "max": 9.537617290514898
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 13.819822135441186,
+            "min": 12.422240536067434,
+            "max": 14.521097577089696
+          },
+          "peak_roll_deg": {
+            "mean": 7.690964624431789,
+            "min": 7.226186321748894,
+            "max": 7.9783072185716755
+          },
+          "peak_pitch_deg": {
+            "mean": 31.815079939464443,
+            "min": 31.248725311635773,
+            "max": 32.119437216803504
+          }
+        }
+      },
+      "mean_delta_lqi_minus_baseline": {
+        "inflation_to_15m_s": 0.2333333333332881,
+        "release_to_15m_s": 0.2333333333334533,
+        "min_free_height_m": 0.003499724298757556,
+        "max_cross_track_m": -2.6280452815530837,
+        "max_heading_change_deg": -2.8186463030007065,
+        "settled_takeoff_pitch_rate_rms_deg_s": -0.9116079815489613,
+        "peak_roll_deg": -3.683600448511111,
+        "peak_pitch_deg": 0.8250960234617182
+      }
+    },
+    {
+      "condition": "dryden2026",
+      "arms": {
+        "baseline": {
+          "inflation_to_15m_s": {
+            "mean": 20.155000000000275,
+            "min": 20.055000000000295,
+            "max": 20.205000000000265
+          },
+          "release_to_15m_s": {
+            "mean": 14.350000000007341,
+            "min": 14.25000000000729,
+            "max": 14.400000000007367
+          },
+          "min_free_height_m": {
+            "mean": 1.517951003512488,
+            "min": 1.4605995453802385,
+            "max": 1.5652762940534675
+          },
+          "max_cross_track_m": {
+            "mean": 5.31856692896623,
+            "min": 3.558748021176264,
+            "max": 6.23766472142669
+          },
+          "max_heading_change_deg": {
+            "mean": 12.56304436675969,
+            "min": 11.818415076130789,
+            "max": 13.57739000639436
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 11.780223416910284,
+            "min": 11.092972332038043,
+            "max": 12.923196018045203
+          },
+          "peak_roll_deg": {
+            "mean": 10.643825664366267,
+            "min": 10.444280900135707,
+            "max": 10.798958588045299
+          },
+          "peak_pitch_deg": {
+            "mean": 30.844016555457653,
+            "min": 30.414710808540473,
+            "max": 31.153577649624598
+          }
+        },
+        "lqi": {
+          "inflation_to_15m_s": {
+            "mean": 20.32166666666691,
+            "min": 20.255000000000255,
+            "max": 20.355000000000235
+          },
+          "release_to_15m_s": {
+            "mean": 14.516666666674093,
+            "min": 14.450000000007392,
+            "max": 14.550000000007444
+          },
+          "min_free_height_m": {
+            "mean": 1.4715744665756698,
+            "min": 1.4382868037796186,
+            "max": 1.5258948164319028
+          },
+          "max_cross_track_m": {
+            "mean": 3.627012724638542,
+            "min": 2.9749575308303373,
+            "max": 4.026416879638882
+          },
+          "max_heading_change_deg": {
+            "mean": 8.430752129928836,
+            "min": 8.207862827682458,
+            "max": 8.566902632404462
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 12.503258873739371,
+            "min": 11.43457847045729,
+            "max": 13.24040542339217
+          },
+          "peak_roll_deg": {
+            "mean": 7.393378025598197,
+            "min": 7.002764209357687,
+            "max": 7.979648283356347
+          },
+          "peak_pitch_deg": {
+            "mean": 30.898763191254858,
+            "min": 30.559454659647432,
+            "max": 31.07457885892333
+          }
+        }
+      },
+      "mean_delta_lqi_minus_baseline": {
+        "inflation_to_15m_s": 0.16666666666663588,
+        "release_to_15m_s": 0.16666666666675134,
+        "min_free_height_m": -0.04637653693681809,
+        "max_cross_track_m": -1.6915542043276877,
+        "max_heading_change_deg": -4.132292236830855,
+        "settled_takeoff_pitch_rate_rms_deg_s": 0.7230354568290878,
+        "peak_roll_deg": -3.25044763876807,
+        "peak_pitch_deg": 0.054746635797204846
+      }
+    },
+    {
+      "condition": "headwind",
+      "arms": {
+        "baseline": {
+          "inflation_to_15m_s": {
+            "mean": 20.688333333333503,
+            "min": 20.655000000000175,
+            "max": 20.755000000000155
+          },
+          "release_to_15m_s": {
+            "mean": 14.883333333340948,
+            "min": 14.850000000007597,
+            "max": 14.950000000007648
+          },
+          "min_free_height_m": {
+            "mean": 2.0430370227684143,
+            "min": 2.0430352287600075,
+            "max": 2.0430386676071994
+          },
+          "max_cross_track_m": {
+            "mean": 2.0243824934694388,
+            "min": 1.9713727014924418,
+            "max": 2.078327079028495
+          },
+          "max_heading_change_deg": {
+            "mean": 10.204059964658942,
+            "min": 9.92030882273672,
+            "max": 10.553407619399712
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 14.151288554212703,
+            "min": 13.986454829956163,
+            "max": 14.405206116384964
+          },
+          "peak_roll_deg": {
+            "mean": 7.501576276969566,
+            "min": 7.496537114982135,
+            "max": 7.507208002426229
+          },
+          "peak_pitch_deg": {
+            "mean": 33.9888165958102,
+            "min": 33.91813607620654,
+            "max": 34.02964100422199
+          }
+        },
+        "lqi": {
+          "inflation_to_15m_s": {
+            "mean": 20.888333333333463,
+            "min": 20.605000000000185,
+            "max": 21.155000000000076
+          },
+          "release_to_15m_s": {
+            "mean": 15.08333333334105,
+            "min": 14.800000000007572,
+            "max": 15.350000000007853
+          },
+          "min_free_height_m": {
+            "mean": 2.0017562764875194,
+            "min": 1.9191990520951747,
+            "max": 2.0430352970343173
+          },
+          "max_cross_track_m": {
+            "mean": 3.480945008816768,
+            "min": 1.6257910097612345,
+            "max": 6.773377550749408
+          },
+          "max_heading_change_deg": {
+            "mean": 13.690729725157501,
+            "min": 11.853069438784068,
+            "max": 15.344113408468878
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 12.76075893845084,
+            "min": 11.442042362530401,
+            "max": 14.003474289662648
+          },
+          "peak_roll_deg": {
+            "mean": 7.579234951462598,
+            "min": 7.4504840262829,
+            "max": 7.803816918851947
+          },
+          "peak_pitch_deg": {
+            "mean": 33.96082642194779,
+            "min": 33.865550549380025,
+            "max": 34.055935560255115
+          }
+        }
+      },
+      "mean_delta_lqi_minus_baseline": {
+        "inflation_to_15m_s": 0.1999999999999602,
+        "release_to_15m_s": 0.20000000000010232,
+        "min_free_height_m": -0.04128074628089484,
+        "max_cross_track_m": 1.4565625153473292,
+        "max_heading_change_deg": 3.4866697604985593,
+        "settled_takeoff_pitch_rate_rms_deg_s": -1.3905296157618636,
+        "peak_roll_deg": 0.07765867449303165,
+        "peak_pitch_deg": -0.02799017386240621
+      }
+    },
+    {
+      "condition": "crosswind",
+      "arms": {
+        "baseline": {
+          "inflation_to_15m_s": {
+            "mean": 21.22166666666673,
+            "min": 21.155000000000076,
+            "max": 21.355000000000036
+          },
+          "release_to_15m_s": {
+            "mean": 15.416666666674553,
+            "min": 15.350000000007853,
+            "max": 15.550000000007955
+          },
+          "min_free_height_m": {
+            "mean": 1.2930402230020877,
+            "min": 1.2386856241013213,
+            "max": 1.3354015115461628
+          },
+          "max_cross_track_m": {
+            "mean": 4.409297898000667,
+            "min": 3.8492095600986422,
+            "max": 5.386019315349067
+          },
+          "max_heading_change_deg": {
+            "mean": 32.06124408913138,
+            "min": 31.391152852789013,
+            "max": 32.57582531231359
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 15.79070111712035,
+            "min": 15.362476255430236,
+            "max": 16.26129938210452
+          },
+          "peak_roll_deg": {
+            "mean": 12.013573883376457,
+            "min": 11.248240488312529,
+            "max": 12.536486306562226
+          },
+          "peak_pitch_deg": {
+            "mean": 31.240385118898462,
+            "min": 30.879600552121122,
+            "max": 31.48166726233994
+          }
+        },
+        "lqi": {
+          "inflation_to_15m_s": {
+            "mean": 21.47166666666668,
+            "min": 21.355000000000036,
+            "max": 21.554999999999996
+          },
+          "release_to_15m_s": {
+            "mean": 15.666666666674681,
+            "min": 15.550000000007955,
+            "max": 15.750000000008058
+          },
+          "min_free_height_m": {
+            "mean": 1.3137205682795676,
+            "min": 1.2933130328754752,
+            "max": 1.3364846092087384
+          },
+          "max_cross_track_m": {
+            "mean": 5.01629148578751,
+            "min": 4.3930379901002174,
+            "max": 5.396247192934151
+          },
+          "max_heading_change_deg": {
+            "mean": 24.816355978299757,
+            "min": 21.31609586668651,
+            "max": 27.6444407845683
+          },
+          "settled_takeoff_pitch_rate_rms_deg_s": {
+            "mean": 15.383411871072013,
+            "min": 15.20391276319272,
+            "max": 15.620813174488218
+          },
+          "peak_roll_deg": {
+            "mean": 8.267847455518249,
+            "min": 8.023956146533232,
+            "max": 8.686127929937022
+          },
+          "peak_pitch_deg": {
+            "mean": 32.493572261263466,
+            "min": 31.613619658828522,
+            "max": 33.021415479130006
+          }
+        }
+      },
+      "mean_delta_lqi_minus_baseline": {
+        "inflation_to_15m_s": 0.2499999999999467,
+        "release_to_15m_s": 0.2500000000001279,
+        "min_free_height_m": 0.020680345277479972,
+        "max_cross_track_m": 0.6069935877868424,
+        "max_heading_change_deg": -7.244888110831621,
+        "settled_takeoff_pitch_rate_rms_deg_s": -0.40728924604833594,
+        "peak_roll_deg": -3.7457264278582088,
+        "peak_pitch_deg": 1.2531871423650038
+      }
+    }
+  ],
+  "policy": "Force reduced LQI throughout TAKEOFF without an enabled airspeed sensor. CP3_WMODE=1 enables automatic air-data selection outside takeoff with two-second recovery dwell.",
+  "qualification": "Browser simulation only; mixed pitch/path results, not uniformly better or hardware-qualified."
+}
