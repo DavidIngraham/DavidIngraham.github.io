@@ -1,0 +1,21 @@
+{
+  "generator": "tools/convert/prepare_asset.mjs",
+  "source_name": "microAGU.SLDASM exported by SOLIDWORKS 2026",
+  "source_configuration": "Wide-NoGuard",
+  "source_sha256": "2fbf4f6e0a57b3f115bbba3d4f978c2b4ba5082dbf6d3f954acb66469aabc905",
+  "sha256": "db3f76ec03bd71844cae30d5d9c942a612bd6b267c382b5baa98e2127eab7f3c",
+  "bytes": 1382188,
+  "frame": "body FRD",
+  "CG_cad_m": [
+    0.03872470663265306,
+    -0.00008380102040816326,
+    0.05198155612244899
+  ],
+  "CG_basis": "nominal with-lead case from napkin-payload-model.json",
+  "processing": "Removed cameras and internal m3 fasteners; deduplicated, welded and quantized meshes; no change to source CAD.",
+  "notes": [
+    "Canopy and suspension lines remain schematic.",
+    "CAD prop is 9x6, real flight prop was 9x4.5.",
+    "Ballast is not represented in CAD; CG uses the existing estimated Trout Lake model."
+  ]
+}
