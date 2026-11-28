@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#101c22" />
     <title>MicroAGU · Flight simulator</title>
-    <script type="module" crossorigin src="./assets/index-DsUKq4E6.js"></script>
+    <script type="module" crossorigin src="./assets/index-C8cCRhC2.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/mount-BvcLTPXR.js">
     <link rel="modulepreload" crossorigin href="./assets/math-P8kuyxM6.js">
     <link rel="modulepreload" crossorigin href="./assets/recordings-DzXGklQC.js">
@@ -19,7 +19,7 @@
     <link rel="modulepreload" crossorigin href="./assets/models-Cac2g8zO.js">
     <link rel="modulepreload" crossorigin href="./assets/paraglider-C2jvmhs1.js">
     <link rel="modulepreload" crossorigin href="./assets/flight-view-oovSH9Wj.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CP7ewW92.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Ct8g43q7.css">
   </head>
   <body class="panel-closed">
     <main id="scene" aria-label="Three-dimensional flight view"></main>
@@ -126,237 +126,339 @@
       </div>
       <div><small>HEADING</small><strong id="heading">000°</strong></div>
     </section>
-    <aside id="panel" hidden>
-      <label for="payload-model">Aircraft model</label>
-      <select id="payload-model" aria-describedby="payload-model-help">
-        <option value="guarded">Wide · guarded</option>
-        <option value="unguarded">Wide · unguarded</option>
-      </select>
-      <p id="payload-model-help" class="hint">
-        Both use 185 mm riser spacing. Display only; flight dynamics are
-        unchanged.
-      </p>
-      <p id="payload-model-status" class="hint" role="status"></p>
-      <label class="controller-picker" for="controller"
-        >Control
-        <select id="controller" disabled aria-label="Control scheme">
-          <option value="baseline">PG + TECS</option>
-          <option value="lqi" selected>LQI · experimental</option>
-        </select>
-        <span id="controller-status" role="status">Baseline</span>
-      </label>
-      <label for="sim-speed">Simulation speed</label>
-      <select id="sim-speed" disabled aria-describedby="sim-speed-help">
-        <option value="1">1× · real time</option>
-        <option value="2">2×</option>
-        <option value="4">4×</option>
-        <option value="8">8×</option>
-      </select>
-      <p id="sim-speed-help" class="hint">
-        Speed up the flight after launch. Actual speed depends on your device.
-        Reset restores 1×.
-      </p>
-      <div class="eyebrow">
-        MISSION &amp; WEATHER <span id="armed">DISARMED</span>
-      </div>
-      <h1>Mission &amp; weather</h1>
-      <p class="intro">
-        Fly MicroAGU from your browser, or let ArduPlane follow a mission.
-      </p>
-      <div class="section-title">
-        <h2>Mission</h2>
-        <span id="mission-current">NO MISSION</span>
-      </div>
-      <canvas
-        id="map"
-        aria-label="Mission route and aircraft position"
-      ></canvas>
-      <div class="row">
-        <label class="file-button" for="mission-file"
-          >Load file<input
-            id="mission-file"
-            type="file"
-            accept=".plan,.waypoints,.txt" /></label
-        ><button id="example">Example circuit</button
-        ><button id="landing-example">Landing mission</button>
-      </div>
-      <p id="mission-info" class="hint">
-        QGC .plan or .waypoints · relative or absolute altitude
-      </p>
-      <div class="row">
-        <button id="upload" disabled>Upload</button
-        ><button id="execute" disabled>Fly mission</button>
-      </div>
-      <section id="wind-controls" aria-label="Wind controls">
-        <h2>Wind</h2>
-        <label for="wind-speed"
-          >Speed <output id="wind-speed-value">0.0 m/s</output></label
-        >
-        <input
-          id="wind-speed"
-          type="range"
-          min="0"
-          max="10"
-          step="0.1"
-          value="0"
-        />
-        <label for="wind-direction"
-          >From bearing <output id="wind-direction-value">0° · N</output></label
-        >
-        <input
-          id="wind-direction"
-          type="range"
-          min="0"
-          max="360"
-          step="5"
-          value="0"
-        />
-        <label for="wind-up"
-          >Vertical air <output id="wind-up-value">0.0 m/s</output></label
-        >
-        <input
-          id="wind-up"
-          type="range"
-          min="-3"
-          max="3"
-          step="0.1"
-          value="0"
-        />
-        <p class="hint">
-          Direction is where wind comes from: 0° N, 90° E. Positive vertical air
-          rises. Gusts and thermal lift add to this background wind.
-        </p>
-        <label for="turbulence-model">Gust model</label>
-        <select id="turbulence-model">
-          <option value="dryden">Dryden</option>
-          <option value="legacy">Legacy turbulence</option>
-        </select>
-        <label for="gust-length"
-          >Gust size <output id="gust-length-value">20 m</output></label
-        >
-        <input
-          id="gust-length"
-          type="range"
-          min="1"
-          max="200"
-          step="1"
-          value="20"
-        />
-        <label for="vertical-ratio"
-          >Vertical proportion
-          <output id="vertical-ratio-value">50%</output></label
-        >
-        <input
-          id="vertical-ratio"
-          type="range"
-          min="0"
-          max="2"
-          step="0.05"
-          value="0.5"
-        />
-        <label for="turbulence"
-          >Turbulence <output id="turbulence-value">0.0 m/s</output></label
-        >
-        <input
-          id="turbulence"
-          type="range"
-          min="0"
-          max="2"
-          step="0.1"
-          value="0"
-        />
-        <label for="thermal-strength"
-          >Thermal lift
-          <output id="thermal-strength-value">0.0 m/s</output></label
-        >
-        <input
-          id="thermal-strength"
-          type="range"
-          min="0"
-          max="5"
-          step="0.1"
-          value="0"
-        />
-        <label for="thermal-radius"
-          >Thermal radius <output id="thermal-radius-value">40 m</output></label
-        >
-        <input
-          id="thermal-radius"
-          type="range"
-          min="5"
-          max="200"
-          step="5"
-          value="40"
-        />
-        <div class="row thermal-position">
-          <label
-            >North · m<input
-              id="thermal-north"
-              type="number"
-              min="-1000"
-              max="1000"
-              value="0"
-          /></label>
-          <label
-            >East · m<input
-              id="thermal-east"
-              type="number"
-              min="-1000"
-              max="1000"
-              value="0"
-          /></label>
+    <aside id="panel" aria-labelledby="settings-title" hidden>
+      <div class="settings-header">
+        <div class="settings-heading">
+          <h1 id="settings-title">Settings</h1>
+          <span id="armed" class="state-badge">DISARMED</span
+          ><button id="panel-close" aria-label="Close settings" type="button">
+            ×
+          </button>
         </div>
-        <button id="thermal-here">Place at aircraft</button>
-        <p class="hint">
-          The red column marks the thermal; rising arrows illustrate lift.
-          Thermal position is relative to home. Synthetic gusts and a smooth,
-          stationary thermal column; zero strength disables each.
-        </p>
-        <button id="apply-wind" disabled>Apply weather</button>
-        <p id="wind-status" role="status">Calm</p>
-      </section>
-      <details>
-        <summary>Controls & model</summary>
-        <p>
-          Right control: left/right steering. In MANUAL, pull down for both
-          brakes. Arrow keys do the same. The vertical slider and W/S control
-          throttle in MANUAL/FBWA. In FBWB/CRUISE it commands climb or descent
-          and springs to altitude hold on release. Left/right also nudges
-          AUTO/LOITER; release returns steering to the autopilot.
-        </p>
-        <p>
-          MANUAL directly controls brakes and throttle. FBWA uses heading-rate
-          steering with manual throttle. FBWB controls altitude; CRUISE also
-          holds heading; click the altitude display to set its altitude target.
-        </p>
-        <p>
-          Starts held on the ground while sensors initialize. The default
-          circuit uploads and starts automatically in AUTO when sensors are
-          ready and repeats until you take over. Select RTL in the mode display
-          to fly the landing approach; ArduPlane switches to AUTO for landing.
-          Imported missions need a landing-start marker for RTL to land;
-          otherwise RTL returns home and loiters. AUTOLAND generates an approach
-          to home using the direction captured during takeoff; it does not need
-          a landing mission. Change mode to leave AUTOLAND. Reset starts a fresh
-          session.
-        </p>
-        <p>
-          Full 9-DOF canopy–payload research model, compiled from Rust. Both
-          bodies, rotor and brake actuators are drawn from simulation truth.
-          Uses the as-built 132 mm riser spacing and a fit to existing Hood
-          River / Trout Lake logs. Ground contact uses a flat plane; inverted
-          setup, overhead swing, two steps and toss use an assisted trajectory,
-          followed by ArduPlane TAKEOFF climb-out. Canopy motion and inflation
-          during handling are prescribed approximations. Launch timing and
-          friction are assumptions, not newly fitted measurements. All control
-          is local to this tab.
-        </p>
-        <p id="joint-truth">Waiting for simulation truth…</p>
-      </details>
-      <details>
-        <summary>Event log</summary>
-        <pre id="log" aria-label="Simulator event log"></pre>
-      </details>
+        <div
+          class="settings-tabs"
+          role="tablist"
+          aria-label="Settings sections"
+        >
+          <button
+            id="settings-controls-tab"
+            role="tab"
+            aria-controls="settings-controls"
+            aria-selected="true"
+            type="button"
+          >
+            Controls
+          </button>
+          <button
+            id="settings-help-tab"
+            role="tab"
+            aria-controls="settings-help"
+            aria-selected="false"
+            tabindex="-1"
+            type="button"
+          >
+            Help
+          </button>
+        </div>
+      </div>
+      <div
+        id="settings-controls"
+        class="settings-content"
+        role="tabpanel"
+        aria-labelledby="settings-controls-tab"
+      >
+        <fieldset class="settings-section">
+          <legend>Aircraft &amp; simulation</legend>
+          <div class="settings-field">
+            <label for="payload-model">Aircraft model</label
+            ><select id="payload-model" aria-describedby="payload-model-help">
+              <option value="guarded">Wide · guarded</option>
+              <option value="unguarded">Wide · unguarded</option>
+            </select>
+            <p
+              id="payload-model-status"
+              class="control-status"
+              role="status"
+            ></p>
+          </div>
+          <div class="settings-field">
+            <label for="controller">Control scheme</label
+            ><select id="controller" disabled aria-label="Control scheme">
+              <option value="baseline">PG + TECS</option>
+              <option value="lqi" selected>LQI · experimental</option>
+            </select>
+            <p id="controller-status" class="control-status" role="status">
+              Baseline
+            </p>
+          </div>
+          <div class="settings-field">
+            <label for="sim-speed">Simulation speed</label
+            ><select id="sim-speed" disabled aria-describedby="sim-speed-help">
+              <option value="1">1× · real time</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset class="settings-section">
+          <legend>Mission</legend>
+          <div class="section-title">
+            <span id="mission-current">NO MISSION</span>
+          </div>
+          <canvas
+            id="map"
+            aria-label="Mission route and aircraft position"
+          ></canvas>
+          <div class="row">
+            <label class="file-button" for="mission-file"
+              >Load mission file<input
+                id="mission-file"
+                type="file"
+                accept=".plan,.waypoints,.txt"
+            /></label>
+          </div>
+          <div class="row">
+            <button id="example">Example circuit</button
+            ><button id="landing-example">Landing mission</button>
+          </div>
+          <p id="mission-info" class="control-status" role="status">
+            No mission loaded
+          </p>
+          <div class="row">
+            <button id="upload" disabled>Upload</button
+            ><button id="execute" class="primary" disabled>Fly mission</button>
+          </div>
+        </fieldset>
+        <section id="wind-controls" aria-label="Wind controls">
+          <fieldset class="settings-section">
+            <legend>Wind</legend>
+
+            <label for="wind-speed"
+              >Speed <output id="wind-speed-value">0.0 m/s</output></label
+            >
+            <input
+              id="wind-speed"
+              type="range"
+              min="0"
+              max="10"
+              step="0.1"
+              value="0"
+            />
+            <label for="wind-direction"
+              >From bearing
+              <output id="wind-direction-value">0° · N</output></label
+            >
+            <input
+              id="wind-direction"
+              type="range"
+              min="0"
+              max="360"
+              step="5"
+              value="0"
+            />
+            <label for="wind-up"
+              >Vertical air <output id="wind-up-value">0.0 m/s</output></label
+            >
+            <input
+              id="wind-up"
+              type="range"
+              min="-3"
+              max="3"
+              step="0.1"
+              value="0"
+            />
+          </fieldset>
+          <fieldset class="settings-section">
+            <legend>Gusts</legend>
+            <label for="turbulence-model">Gust model</label>
+            <select id="turbulence-model">
+              <option value="dryden">Dryden</option>
+              <option value="legacy">Legacy turbulence</option>
+            </select>
+            <label for="gust-length"
+              >Gust size <output id="gust-length-value">20 m</output></label
+            >
+            <input
+              id="gust-length"
+              type="range"
+              min="1"
+              max="200"
+              step="1"
+              value="20"
+            />
+            <label for="vertical-ratio"
+              >Vertical proportion
+              <output id="vertical-ratio-value">50%</output></label
+            >
+            <input
+              id="vertical-ratio"
+              type="range"
+              min="0"
+              max="2"
+              step="0.05"
+              value="0.5"
+            />
+            <label for="turbulence"
+              >Turbulence <output id="turbulence-value">0.0 m/s</output></label
+            >
+            <input
+              id="turbulence"
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value="0"
+            />
+          </fieldset>
+          <fieldset class="settings-section">
+            <legend>Thermal</legend>
+            <label for="thermal-strength"
+              >Thermal lift
+              <output id="thermal-strength-value">0.0 m/s</output></label
+            >
+            <input
+              id="thermal-strength"
+              type="range"
+              min="0"
+              max="5"
+              step="0.1"
+              value="0"
+            />
+            <label for="thermal-radius"
+              >Thermal radius
+              <output id="thermal-radius-value">40 m</output></label
+            >
+            <input
+              id="thermal-radius"
+              type="range"
+              min="5"
+              max="200"
+              step="5"
+              value="40"
+            />
+            <div class="row thermal-position">
+              <label
+                >North · m<input
+                  id="thermal-north"
+                  type="number"
+                  min="-1000"
+                  max="1000"
+                  value="0"
+              /></label>
+              <label
+                >East · m<input
+                  id="thermal-east"
+                  type="number"
+                  min="-1000"
+                  max="1000"
+                  value="0"
+              /></label>
+            </div>
+            <button id="thermal-here">Place at aircraft</button>
+          </fieldset>
+          <div class="weather-actions">
+            <button id="apply-wind" class="primary" disabled>
+              Apply weather
+            </button>
+            <p id="wind-status" class="control-status" role="status">Calm</p>
+          </div>
+        </section>
+      </div>
+      <div
+        id="settings-help"
+        class="settings-content settings-help"
+        role="tabpanel"
+        aria-labelledby="settings-help-tab"
+        tabindex="0"
+        hidden
+      >
+        <section>
+          <h2>Aircraft appearance</h2>
+          <p id="payload-model-help">
+            Both use 185 mm riser spacing. Display only; flight dynamics are
+            unchanged.
+          </p>
+          <p>
+            The unguarded model omits the prop guard, its spreader mounts, and
+            the entire skid. Your choice is remembered after Reset and reload.
+          </p>
+        </section>
+        <section>
+          <h2>Simulation speed</h2>
+          <p id="sim-speed-help">
+            Speed up the flight after launch. Actual speed depends on your
+            device. Reset restores 1×.
+          </p>
+        </section>
+        <section>
+          <h2>Pilot controls</h2>
+          <p>
+            Right control: left/right steering. In MANUAL, pull down for both
+            brakes. Arrow keys do the same. The vertical slider and W/S control
+            throttle in MANUAL/FBWA. In FBWB/CRUISE it commands climb or descent
+            and springs to altitude hold on release. Left/right also nudges
+            AUTO/LOITER; release returns steering to the autopilot.
+          </p>
+          <p>
+            MANUAL directly controls brakes and throttle. FBWA uses heading-rate
+            steering with manual throttle. FBWB controls altitude; CRUISE also
+            holds heading; click the altitude display to set its altitude
+            target.
+          </p>
+        </section>
+        <section>
+          <h2>Missions &amp; landing</h2>
+          <p>
+            Load a QGC .plan or .waypoints file with relative or absolute
+            altitude, or choose an example. Upload the mission, then select Fly
+            mission.
+          </p>
+          <p>
+            Starts held on the ground while sensors initialize. The default
+            circuit uploads and starts automatically in AUTO when sensors are
+            ready and repeats until you take over. Select RTL in the mode
+            display to fly the landing approach; ArduPlane switches to AUTO for
+            landing. Imported missions need a landing-start marker for RTL to
+            land; otherwise RTL returns home and loiters. AUTOLAND generates an
+            approach to home using the direction captured during takeoff; it
+            does not need a landing mission. Change mode to leave AUTOLAND.
+            Reset starts a fresh session.
+          </p>
+        </section>
+        <section>
+          <h2>Weather</h2>
+          <p>
+            Direction is where wind comes from: 0° N, 90° E. Positive vertical
+            air rises. Gusts and thermal lift add to this background wind.
+          </p>
+          <p>
+            The red column marks the thermal; rising arrows illustrate lift.
+            Thermal position is relative to home. Synthetic gusts and a smooth,
+            stationary thermal column; zero strength disables each.
+          </p>
+          <p>Select Apply weather to use the values from the Controls tab.</p>
+        </section>
+        <section>
+          <h2>Model &amp; launch assumptions</h2>
+          <p>
+            Full 9-DOF canopy–payload research model, compiled from Rust. Both
+            bodies, rotor and brake actuators are drawn from simulation truth.
+            Uses the as-built 132 mm riser spacing and a fit to existing Hood
+            River / Trout Lake logs. Ground contact uses a flat plane; inverted
+            setup, overhead swing, two steps and toss use an assisted
+            trajectory, followed by ArduPlane TAKEOFF climb-out. Canopy motion
+            and inflation during handling are prescribed approximations. Launch
+            timing and friction are assumptions, not newly fitted measurements.
+            All control is local to this tab.
+          </p>
+        </section>
+        <details>
+          <summary>Simulation diagnostics</summary>
+          <p id="joint-truth">Waiting for simulation truth…</p>
+          <pre id="log" aria-label="Simulator event log"></pre>
+        </details>
+      </div>
     </aside>
     <div class="view-controls">
       <button id="launch" disabled>Launch</button>
